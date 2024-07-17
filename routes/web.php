@@ -53,6 +53,8 @@ Route::post('/view-patient-data', [App\Http\Controllers\EHRController::class, 'v
 
 Route::get('/request-file-access/{owner}/{requester}/{logid}/{type}', [App\Http\Controllers\EHRController::class, 'request_file_access'])->name('request_file_access');
 
+Route::get('/request-all-files/{owner}/{requester}', [App\Http\Controllers\EHRController::class, 'requestAllFiles'])->name('requestAllFiles');
+
 Route::get('/approve-request/{id}', [App\Http\Controllers\EHRController::class, 'approve_request'])->name('approve_request');
 
 Route::get('/decline-request/{id}', [App\Http\Controllers\EHRController::class, 'decline_request'])->name('decline_request');

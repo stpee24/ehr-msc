@@ -59,4 +59,13 @@ class User extends Authenticatable
         
         return $contact;
     }
+    
+    public function hasRequestedAll(){
+        $hasRequestedAll =  Permissions::where("user_id", $this->id)->whereNotNull("groupcode")->get();
+        if(count($hasRequestedAll) > 0){
+            return 1;
+        }else {
+            return 0;
+        }
+    }
 }

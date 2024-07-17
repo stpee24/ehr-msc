@@ -35,4 +35,11 @@ class LogRecords extends Model
             return 3;
         }
     }
+
+
+    public function patient(){
+        $patient = User::find($this->user_id);
+        
+        return $patient;
+    }
 }

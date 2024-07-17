@@ -305,6 +305,7 @@ class EHRController extends Controller
             $logRecord = new LogRecords;
             $logRecord->user_id = $request->user_id;
             $logRecord->title = $request->diagnosis_title;
+            $logRecord->diagnosis_details = $request->diagnosis_details;
             $logRecord->signer = Auth::user()->id;
             $logRecord->ipfs_hash = $ipfsHash;
             $logRecord->blockchain_hash = $blockchainHash;
@@ -338,7 +339,7 @@ class EHRController extends Controller
     public function show_patient_health_record($id){
         $patientInfo = User::where("pid", Crypt::decryptString($id))->first();
         $recordLogs = LogRecords::where("user_id", $patientInfo->id)->get();
-        return view('care_provider_view_records', compact('recordLogs'));
+        return view('care_provider_view_records', compact('recordLogs', "patientInfo"));
     }
 
 
@@ -349,20 +350,38 @@ class EHRController extends Controller
     }
 
     public function request_file_access($owner, $requester, $logId, $type){
-       
+
             $permission = new Permissions;
             $permission->user_id = $owner;
             $permission->requester_id = $requester;
             $permission->logg_id = $logId;
             $permission->request_type = $type;
             if($permission->save()){
-                alert()->success('Request for file access has been sent.', 'Error')->persistent("success");
+                Session::put("otpModal", "DISPLAY");
                 return back();
             }else{
                 alert()->error('Something went wrong!', 'Success')->persistent("Dismiss");
                 return back();
             }
 
+    }
+
+
+    public function requestAllFiles($owner, $requester){
+        $groupcode = Str::random(6)."-".$owner."-".strtotime(now());
+        $patientRecords = LogRecords::where("user_id", $owner)->get();
+        foreach($patientRecords as $pr){
+            $permission = new Permissions;
+            $permission->user_id = $owner;
+            $permission->requester_id = $requester;
+            $permission->logg_id = $pr->id;
+            $permission->request_type = "Single";
+            $permission->groupcode = $groupcode;
+            $permission->save();
+        }
+
+        Session::put("otpModal", "DISPLAY");
+        return back();
     }
 
 
@@ -388,6 +407,12 @@ class EHRController extends Controller
             alert()->error('Something went wrong!', 'Error')->persistent("Dismiss");
             return back();
         }
+    }
+
+
+    public function viewFile ($id){
+        $document = LogRecords::find($id);
+        return view ("viewFile", compact("document"));
     }
 
 }
