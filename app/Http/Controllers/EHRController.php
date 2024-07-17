@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Mail\PatientOTCMail as PatientOTCMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -17,7 +17,7 @@ use SweetAlert;
 use Response;
 use View;
 use File;
-
+use Mail;
 class EHRController extends Controller
 {
     //
@@ -358,6 +358,13 @@ class EHRController extends Controller
             $permission->request_type = $type;
             $permission->groupcode = $groupcode;
             if($permission->save()){
+                try{
+                    $user = User::find($owner);
+                    $practitioner = User::find($requester);
+                    Mail::to($user)->send(new PatientOTCMail($user, $groupcode, $practitioner));
+                }catch(\Exception $e){
+                    report($e);
+                }
                 Session::put("otpModal", "DISPLAY");
                 return back();
             }else{
@@ -383,6 +390,15 @@ class EHRController extends Controller
                 $permission->groupcode = $groupcode;
                 $permission->save();
             }
+        }
+
+        try{
+            $user = User::find($owner);
+            $practitioner = User::find($requester);
+            Mail::to($user)->send(new PatientOTCMail($user, $groupcode, $practitioner));
+        }catch(\Exception $e){
+            dd($e->getMessage());
+            report($e);
         }
 
         Session::put("otpModal", "DISPLAY");
