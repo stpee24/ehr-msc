@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Auth;
 use Session;
 use Illuminate\Support\Facades\Crypt;
-
+use Carbon\Carbon;
 use SweetAlert;
 use Response;
 use View;
@@ -350,17 +350,18 @@ class EHRController extends Controller
     }
 
     public function request_file_access($owner, $requester, $logId, $type){
-
+            $groupcode = $this->generateOTC();
             $permission = new Permissions;
             $permission->user_id = $owner;
             $permission->requester_id = $requester;
             $permission->logg_id = $logId;
             $permission->request_type = $type;
+            $permission->groupcode = $groupcode;
             if($permission->save()){
                 Session::put("otpModal", "DISPLAY");
                 return back();
             }else{
-                alert()->error('Something went wrong!', 'Success')->persistent("Dismiss");
+                alert()->error('Something went wrong!', 'Error')->persistent("Dismiss");
                 return back();
             }
 
@@ -368,20 +369,52 @@ class EHRController extends Controller
 
 
     public function requestAllFiles($owner, $requester){
-        $groupcode = Str::random(6)."-".$owner."-".strtotime(now());
+        $groupcode = $this->generateOTC();
         $patientRecords = LogRecords::where("user_id", $owner)->get();
         foreach($patientRecords as $pr){
-            $permission = new Permissions;
-            $permission->user_id = $owner;
-            $permission->requester_id = $requester;
-            $permission->logg_id = $pr->id;
-            $permission->request_type = "Single";
-            $permission->groupcode = $groupcode;
-            $permission->save();
+            $requestExist = Permissions::where("user_id", $owner)->where("requester_id", $requester)->where("logg_id", $pr->id)->whereDate("created_at", Carbon::today())->first();
+
+            if(!isset($requestExist)){
+                $permission = new Permissions;
+                $permission->user_id = $owner;
+                $permission->requester_id = $requester;
+                $permission->logg_id = $pr->id;
+                $permission->request_type = "Multiple";
+                $permission->groupcode = $groupcode;
+                $permission->save();
+            }
         }
 
         Session::put("otpModal", "DISPLAY");
         return back();
+    }
+
+
+    public function verifyOTC(Request $request){
+        $validatedData = $request->validate([
+			'patient_id' => 'required',
+			'otp' => 'required',
+			'requester' => 'required',
+			]);
+
+    $otpExist = Permissions::where("user_id", $request->patient_id)->where("groupcode", $request->otp)->where("requester_id", $request->requester)->where("status", 0)->whereDate("created_at", Carbon::today())->first();
+
+    if(isset($otpExist)){
+            $patientFiles = Permissions::where("user_id", $request->patient_id)->where("groupcode", $request->otp)->where("requester_id", $request->requester)->where("status", 0)->whereDate("created_at", Carbon::today())->get();
+            foreach($patientFiles as $pf){
+                $pf->status = 1;
+                $pf->save(); 
+            } 
+            Session::forget("otpModal"); 
+                alert()->success('Access to Requested Patient File(s) Granted', 'Success')->persistent("Dismiss");
+                return back();
+    }else{
+        Session::forget("otpModal"); 
+        Permissions::where("user_id", $request->patient_id)->where("requester_id", $request->requester)->where("status", 0)->whereDate("created_at", Carbon::today())->delete();
+        alert()->error('Invalid One Time Code', 'Error')->persistent("Dismiss"); 
+        return back();
+    }
+
     }
 
 
@@ -413,6 +446,18 @@ class EHRController extends Controller
     public function viewFile ($id){
         $document = LogRecords::find($id);
         return view ("viewFile", compact("document"));
+    }
+
+
+    public function generateOTC(){
+        $pin = range(0, 9);
+        $set = shuffle($pin);
+        $otp = "";
+        for($i = 0; $i < 4; $i++){
+            $otp = $otp."".$pin[$i];
+        }
+
+        return $otp;
     }
 
 }

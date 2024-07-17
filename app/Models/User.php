@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Auth;
+use Carbon\Carbon;
 
 class User extends Authenticatable
 {
@@ -61,7 +62,7 @@ class User extends Authenticatable
     }
     
     public function hasRequestedAll(){
-        $hasRequestedAll =  Permissions::where("user_id", $this->id)->whereNotNull("groupcode")->get();
+        $hasRequestedAll =  Permissions::where("user_id", $this->id)->where("request_type", "Multiple")->whereDate("created_at", Carbon::today())->get();
         if(count($hasRequestedAll) > 0){
             return 1;
         }else {

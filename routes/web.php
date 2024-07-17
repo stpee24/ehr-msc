@@ -59,5 +59,7 @@ Route::get('/approve-request/{id}', [App\Http\Controllers\EHRController::class, 
 
 Route::get('/decline-request/{id}', [App\Http\Controllers\EHRController::class, 'decline_request'])->name('decline_request');
 
+Route::post('/verify-otc', [App\Http\Controllers\EHRController::class, 'verifyOTC'])->name('verifyOTC');
+
 
 // Route::get('/createFile', [App\Http\Controllers\EHRController::class, 'createFile'])->name('createFile');

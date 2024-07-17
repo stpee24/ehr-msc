@@ -136,7 +136,8 @@
       </button>
     </div>
     <div class="modal-body">
-      <form name="form1" action="" method="POST">
+      <form name="form1" action="{{route("verifyOTC")}}" method="POST">
+        @csrf
       <div style=" margin-left: 5px">
       
       <div class="col-md-12">
@@ -151,8 +152,13 @@
                                         <strong>{{ $otp }}</strong>
                                     </span>
                                 @enderror
+
+                                <input id="patientid" type="hidden" name="patient_id" required value="{{$patientInfo->id}}" >
+                                <input id="requester" type="hidden" name="requester" required value="{{Auth::user()->id}}" >
                             </div>
                         </div
+
+                        
 
           <div class="row">
           <div class="col-md-12" style="margin-top:10px">
