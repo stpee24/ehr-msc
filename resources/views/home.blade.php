@@ -16,9 +16,9 @@
 
                     <div class="col-md-12">
                         <div class="row">
-                            <div class="col-md-6" style="font-weight:bold">{{ __('You are logged in!') }}</div>
+                            <div class="col-md-8" style="font-weight:bold">Hello {{ Auth::user()->name }}, You are logged in!</div>
 
-                            <div class=" col-md-6 pull-right" style="font-weight:bold">{{ __('PATIENT ID:') }} {{Auth::user()->pid}}</div>
+                            <div class=" col-md-4 pull-right" style="font-weight:bold">{{ __('PATIENT ID:') }} {{Auth::user()->pid}}</div>
                         </div>
                             @if(Auth::user()->show_keys == 1)
                         <div class="row" style="margin-top:10px">                        
@@ -70,17 +70,39 @@
         </button>
       </div>
       <div class="modal-body">
-        <div style="font-size: 18px; margin-left: 5px">
+        <div style=" margin-left: 5px">
         <form id="update-form" name="update-form" method="post" action="{{route("addEmergencyContact")}}" class="form-horizontal">
         @csrf
         <div class="col-md-12">
-            <div class="row">       
-                <label for="inputEmail3" class="col-md-2"><b>Name:</b></label>
-                <div class="col-md-8">
+            <div class="row mb-4">       
+                <label for="inputEmail3" class="col-md-12"><b>Emergency Contact's Name:</b></label>
+                <div class="col-md-12">
                   <input id="name" type="text" class="form-control{{ $errors->has('name') ? ' has-error' : '' }}" name="name" placeholder = "Enter Emergency Contact's Name" required="required">
                   @if ($errors->has('name'))
                   <span class="help-block">
                     <strong>{{ $errors->first('name') }}</strong>
+                  </span>
+                  @endif
+                </div>
+            </div>
+            <div class="row mb-4">       
+                <label for="inputEmail3" class="col-md-12"><b>Emergency Contact's Email:</b></label>
+                <div class="col-md-12">
+                  <input id="email" type="email" class="form-control{{ $errors->has('email') ? ' has-error' : '' }}" name="email" placeholder = "Enter Emergency Contact's Email" required="required">
+                  @if ($errors->has('email'))
+                  <span class="help-block">
+                    <strong>{{ $errors->first('email') }}</strong>
+                  </span>
+                  @endif
+                </div>
+            </div>
+            <div class="row mb-4">       
+                <label for="inputEmail3" class="col-md-12"><b>Emergency Contact's Phone Number:</b></label>
+                <div class="col-md-12">
+                  <input id="phone" type="text" class="form-control{{ $errors->has('phone') ? ' has-error' : '' }}" name="phone" placeholder = "Enter Emergency Contact's Phone Number" required="required">
+                  @if ($errors->has('phone'))
+                  <span class="help-block">
+                    <strong>{{ $errors->first('phone') }}</strong>
                   </span>
                   @endif
                 </div>
@@ -111,14 +133,14 @@
         </button>
       </div>
       <div class="modal-body">
-        <div style="font-size: 18px; margin-left: 5px">
+        <div style="margin-left: 5px">
         <form id="update-form" name="update-form" method="post" action="{{route("addPersonalHealthRecord")}}" class="form-horizontal">
         @csrf
         <div class="col-md-12">
             <div class="row">       
-                <label for="inputEmail3" class="col-md-4"><b>Blood Sugar Reading:</b></label>
-                <div class="col-md-6">
-                  <input id="blood_sugar_reading" type="text" class="form-control{{ $errors->has('blood_sugar_reading') ? ' has-error' : '' }}" name="blood_sugar_reading" placeholder="Enter Reading frommyour device" required="required">
+                <label for="inputEmail3" class="col-md-12"><b>Blood Sugar Reading:</b></label>
+                <div class="col-md-12">
+                  <input id="blood_sugar_reading" type="text" class="form-control{{ $errors->has('blood_sugar_reading') ? ' has-error' : '' }}" name="blood_sugar_reading" placeholder="Enter Reading from your device" required="required">
                   @if ($errors->has('blood_sugar_reading'))
                   <span class="help-block">
                     <strong>{{ $errors->first('blood_sugar_reading') }}</strong>
@@ -154,20 +176,28 @@
         </button>
       </div>
       <div class="modal-body">
-        <div style="font-size: 18px; margin-left: 5px">
+        <div style="margin-left: 5px">
         
         <div class="col-md-12">
-            <div class="row">       
+            <div class="row mb-1">       
                 <label for="inputEmail3" class="col-md-4"><b>Name:</b></label>
                 <div class="col-md-6">{{Auth::user()->getcontactInfo()->name}}</div>
             </div>
+            <div class="row mb-1">       
+                <label for="inputEmail3" class="col-md-4"><b>Email:</b></label>
+                <div class="col-md-6">{{Auth::user()->getcontactInfo()->email}}</div>
+            </div>
+            <div class="row mb-1">       
+                <label for="inputEmail3" class="col-md-4"><b>Phone:</b></label>
+                <div class="col-md-6">{{Auth::user()->getcontactInfo()->phone}}</div>
+            </div>
 
-            <div class="row" style="word-wrap: break-word;">       
+            <div class="row mb-3" style="word-wrap: break-word;">       
                 <label for="inputEmail3" class="col-md-4"><b>Public Key:</b></label>
                 <div class="col-md-6">{{Auth::user()->getcontactInfo()->public_key}}</div>
             </div>
 
-            <div class="row" style="word-wrap: break-word;">       
+            <div class="row mb-1" style="word-wrap: break-word;">       
                 <label for="inputEmail3" class="col-md-4"><b>Private Key:</b></label>
                 <div id="falseContactKey" class="col-md-6">************** <button class="btn btn-warning btn-xs" style="padding: 2px; font-size: 10px" onclick="showContactKey()"><i class="fa fa-eye"></i> Reveal Key</button></div>
                 <div id="trueContactKey" class="col-md-6" style="display: none">{{Auth::user()->getcontactInfo()->private_key}} <button class="btn btn-warning btn-xs" style="padding: 2px; font-size: 10px" onclick="hideContactKey()"><i class="fa fa-eye-slash"></i> Hide Key</button></div>

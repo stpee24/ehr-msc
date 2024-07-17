@@ -11,9 +11,15 @@
 
 
           <div class="form-group row">
-            <div class="col-md-2"><b>{{ __('PATIENT') }}:</b></div>
+            <div class="col-md-3"><b>{{ __('Patient ID') }}:</b></div>
 
             <div class="col-md-7"><b>{{$pid}}</b></div>
+           
+          </div>
+          <div class="form-group row">
+            <div class="col-md-3"><b>{{ __('Patient Name') }}:</b></div>
+
+            <div class="col-md-7"><b>{{$pname}}</b></div>
            
           </div>
           <hr/>

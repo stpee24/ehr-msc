@@ -33,6 +33,9 @@ class EHRController extends Controller
     {
 
         $validatedData = $request->validate([
+			'name' => 'required',
+			'email' => 'required|unique:users',
+			'phone' => 'required|unique:users',
 			'date_of_birth' => 'required',
 			'gender' => 'required',
 			'genotype' => 'required',
@@ -41,12 +44,18 @@ class EHRController extends Controller
 			]);
 
         $user = new User;
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->phone = $request->phone;
         $user->pid = $this->generateUserId();
         $user->role = "Patient";
         $user->password = Hash::make($request->password);
 
         if ($user->save()) {
             $userData = array(
+            'name' => strval($user->name),
+            'email' => strval($user->email),
+            'phone' => strval($user->phone),
             'userId' => strval($user->pid),
             'dateOfBirth' => strval($request->date_of_birth),
             'gender' => strval($request->gender),
@@ -146,6 +155,8 @@ class EHRController extends Controller
             $emergencyContact = new EmergencyContacts;
             $emergencyContact->user_id = Auth::user()->id;
             $emergencyContact->name = $request->name;
+            $emergencyContact->email = $request->email;
+            $emergencyContact->phone = $request->phone;
             $emergencyContact->public_key = "0x881AaA7564c0ED9876B57f5E9b5A2D92d66uyt676g";
             $emergencyContact->private_key = "0x47d791a4de4919ea9352c1a75fbb0afe99de286a7448a4f146159dd1166b0";
             if($emergencyContact->save()){
@@ -213,6 +224,8 @@ class EHRController extends Controller
 
         $validatedData = $request->validate([
 			'physician_name' => 'required',
+			'email' => 'required|unique:users',
+			'phone' => 'required|unique:users',
 			'facility_name' => 'required',
 			'facility_address' => 'required',			
             'password' => 'required|confirmed',
@@ -221,7 +234,9 @@ class EHRController extends Controller
         $user = new User;
         $user->pid = $this->generateUserId();
         $user->role = "Care Provider";
-        $user->physician = $request->physician_name;
+        $user->name = $request->physician_name;
+        $user->phone = $request->phone;
+        $user->email = $request->email;
         $user->care_provider = $request->facility_name;
         $user->facility_address = $request->facility_address;
         $user->password = Hash::make($request->password);
@@ -230,6 +245,8 @@ class EHRController extends Controller
             $userData = array(
             'userId' => strval($user->pid),
             'physician_name' => strval($request->physician_name),
+            'email' => strval($request->email),
+            'phone' => strval($request->phone),
             'facility_name' => strval($request->facility_name),
             'facility_address' => strval($request->facility_address),
             );
@@ -268,8 +285,9 @@ class EHRController extends Controller
         $patientInfo = User::where("pid", Crypt::decryptString($id))->first();
         $userId = $patientInfo->id;
         $pid = $patientInfo->pid;
+        $pname = $patientInfo->name;
 
-        return view('care_provider_add_record', compact('userId', 'pid'));
+        return view('care_provider_add_record', compact('userId', 'pid', 'pname'));
     }
 
 

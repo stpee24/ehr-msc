@@ -16,9 +16,9 @@
 
                     <div class="col-md-12">
                         <div class="row">
-                            <div class="col-md-6" style="font-weight:bold">{{ __('You are logged in!') }}</div>
+                            <div class="col-md-8" style="font-weight:bold">Hello {{ Auth::user()->name }}, You are logged in!</div>
 
-                            <div class=" col-md-6 pull-right" style="font-weight:bold">{{ __('PROVIDER ID:') }} {{Auth::user()->pid}}</div>
+                            <div class=" col-md-4 pull-right" style="font-weight:bold">{{ __('PROVIDER ID:') }} {{Auth::user()->pid}}</div>
                         </div>
                             @if(Auth::user()->show_keys == 1)
                         <div class="row" style="margin-top:10px">                        
@@ -32,12 +32,12 @@
                         @endif
                     <div class="row" style="margin-top:30px">
 
-                        <div class="col-md-6">
+                        <div class="col-md-8">
                             <button class="btn btn-primary btn-small" data-toggle="modal" data-target="#addPatientData" data-backdrop="static" data-keyboard="false">Add Patient Health Data</button>
                         </div>
              
-                        <div class="col-md-6">
-                            <button class="btn btn-success btn-small" data-toggle="modal" data-target="#viewPatientHealthRecord" data-backdrop="static" data-keyboard="false">View Patient Medical Records</button>
+                        <div class="col-md-4">
+                            <button class="btn btn-success btn-small pull-right" data-toggle="modal" data-target="#viewPatientHealthRecord" data-backdrop="static" data-keyboard="false">View Patient Medical Records</button>
                         </div>
 
 
@@ -57,7 +57,7 @@
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title" style="padding: 0px; margin: 0px; font-size: 18px"><b> Add Emergency Contact</b></h4>
+        <h4 class="modal-title" style="padding: 0px; margin: 0px; font-size: 18px"><b> Add Patient Health Data</b></h4>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>

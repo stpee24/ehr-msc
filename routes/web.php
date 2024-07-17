@@ -17,91 +17,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Auth::routes();
 
 Route::get('/pa', [App\Http\Controllers\EHRController::class, 'notify_patient'])->name('pa');
@@ -122,7 +37,7 @@ Route::post('/process-care-provider-onboarding', [App\Http\Controllers\EHRContro
 
 Route::post('/addPersonalHealthRecord', [App\Http\Controllers\EHRController::class, 'addPersonalHealthRecord'])->name('addPersonalHealthRecord');
 
-Route::post('/viewFile/{id}', [App\Http\Controllers\EHRController::class, 'viewFile'])->name('viewFile');
+Route::get('/viewFile/{id}', [App\Http\Controllers\EHRController::class, 'viewFile'])->name('viewFile');
 
 Route::get('/patientViewMedicalRecords', [App\Http\Controllers\EHRController::class, 'patientViewMedicalRecords'])->name('patientViewMedicalRecords');
 

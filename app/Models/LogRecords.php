@@ -17,7 +17,7 @@ class LogRecords extends Model
             return "Document Created By Patient";
         }else{
             $user = User::find($signer);
-            return "Document Created By ".$user->physician." from ".$user->care_provider;
+            return "Document Created By ".$user->name." from ".$user->care_provider;
         }
       
     }
